@@ -1,0 +1,56 @@
+# =====================================================================
+# .htaccess — امنیت و سئو برای فروشگاه پسته ایرانی
+# نسخه سازگار با XAMPP / ویندوز / هاست اشتراکی (Apache 2.4)
+# توجه: اگر نام پوشه سایت را تغییر دادید، فقط ErrorDocument پایین را هم تغییر دهید.
+# =====================================================================
+
+Options -Indexes
+
+# ---------- ریدایرکت 301 از HTML های قدیمی به PHP (حفظ سئو) ----------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # sitemap.xml از PHP تولید می‌شود / dynamic sitemap
+  RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+  # ریدایرکت صفحات قدیمی استاتیک / redirect legacy static pages (301)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(index|shop|product|blog|about|contact|account)(-en)?\.html$ $1$2.php [R=301,L]
+
+  # مسیرهای پنهان / hidden routes
+  RewriteRule ^robots\.txt$ robots.txt.php [L]
+</IfModule>
+
+# ---------- محافظت از فایل‌های حساس / protect sensitive files ----------
+<FilesMatch "\.(sql|log|md|lock|sample)$">
+  Require all denied
+</FilesMatch>
+
+# نکته امنیتی: محافظت اجرای PHP در پوشه‌های uploads/ و storage/
+# از طریق فایل‌های .htaccess جداگانه داخل همان پوشه‌ها انجام می‌شود
+# (دستور <Directory> داخل .htaccess مجاز نیست و باعث خطای 500 می‌شود).
+
+# ---------- هدرهای امنیتی / security headers ----------
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+# ---------- فشرده‌سازی و کش (سئو/سرعت) ----------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
+</IfModule>
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg "access plus 1 month"
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType text/css "access plus 1 week"
+  ExpiresByType application/javascript "access plus 1 week"
+</IfModule>
+
+# صفحه 404 قالب‌دار — چون سایت در زیرپوشه نصب شده، مسیر کامل داده شده است
+ErrorDocument 404 /pistachio-site/404.php

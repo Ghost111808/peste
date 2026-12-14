@@ -1,0 +1,19 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /includes/
+Disallow: /storage/
+Disallow: /install/
+Disallow: /cart.php
+Disallow: /cart-en.php
+Disallow: /checkout.php
+Disallow: /checkout-en.php
+Disallow: /dashboard.php
+Disallow: /account.php
+Disallow: /account-en.php
+Disallow: /forgot-password.php
+Disallow: /forgot-password-en.php
+Disallow: /*?*sort=
+Disallow: /*?*q=
+
+# Sitemap: پس از نصب، آدرس مطلق از robots.txt.php سرو می‌شود (riderect در .htaccess)
